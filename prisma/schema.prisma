@@ -1,0 +1,382 @@
+// Haya Ladies Spa — Prisma schema (full data model, mega prompt Section 11)
+// Local dev: SQLite via DATABASE_URL="file:./dev.db"
+// Production: switch provider to "postgresql" and set a Postgres DATABASE_URL
+// (all models use portable types; status/role fields are strings validated in app code).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model BusinessHours {
+  weekday   Int      @id // 0=Sunday .. 6=Saturday
+  openTime  String   @default("10:00") // "HH:MM" Asia/Karachi local
+  closeTime String   @default("20:00")
+  closed    Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("RECEPTIONIST") // ADMIN | RECEPTIONIST
+  active       Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  historyEntries BookingHistory[]
+  payments       Payment[]
+  membershipsSold Membership[]
+  auditLogs      AuditLog[]
+}
+
+model ServiceCategory {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  sortOrder Int       @default(0)
+  active    Boolean   @default(true)
+  services  Service[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Service {
+  id               String          @id @default(cuid())
+  categoryId       String
+  category         ServiceCategory @relation(fields: [categoryId], references: [id])
+  name             String
+  slug             String          @unique
+  shortDescription String
+  description      String
+  benefits         String          @default("[]") // JSON list of strings
+  imageUrl         String?
+  featured         Boolean         @default(false)
+  active           Boolean         @default(true)
+  sortOrder        Int             @default(0)
+  durations        ServiceDuration[]
+  bookings         Booking[]
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+}
+
+model ServiceDuration {
+  id          String  @id @default(cuid())
+  serviceId   String
+  service     Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  minutes     Int
+  pricePkr    Int
+  wasPricePkr Int?
+  active      Boolean @default(true)
+  sortOrder   Int     @default(0)
+
+  @@unique([serviceId, minutes])
+}
+
+model Therapist {
+  id          String              @id @default(cuid())
+  name        String
+  photoUrl    String?
+  bio         String              @default("")
+  specialties String              @default("[]") // JSON list
+  active      Boolean             @default(true)
+  sortOrder   Int                 @default(0)
+  schedules   TherapistSchedule[]
+  leaves      TherapistLeave[]
+  bookings    Booking[]
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+}
+
+model TherapistSchedule {
+  id          String    @id @default(cuid())
+  therapistId String
+  therapist   Therapist @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+  weekday     Int // 0=Sunday .. 6=Saturday
+  startTime   String // "HH:MM" local
+  endTime     String
+  working     Boolean   @default(true)
+
+  @@unique([therapistId, weekday])
+}
+
+model TherapistLeave {
+  id          String    @id @default(cuid())
+  therapistId String
+  therapist   Therapist @relation(fields: [therapistId], references: [id], onDelete: Cascade)
+  startDate   String // "YYYY-MM-DD" local
+  endDate     String
+  reason      String?
+  createdAt   DateTime  @default(now())
+}
+
+model Room {
+  id          String    @id @default(cuid())
+  name        String
+  description String    @default("")
+  active      Boolean   @default(true)
+  sortOrder   Int       @default(0)
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Closure {
+  id        String   @id @default(cuid())
+  startDate String // "YYYY-MM-DD" local
+  endDate   String
+  reason    String   @default("")
+  createdAt DateTime @default(now())
+}
+
+model Customer {
+  id              String       @id @default(cuid())
+  name            String
+  mobileNormalised String      @unique // "92XXXXXXXXXX" — CRM key
+  mobileDisplay   String
+  email           String?
+  notes           String       @default("")
+  source          String       @default("WEBSITE")
+  noShowCount     Int          @default(0)
+  firstSeenAt     DateTime     @default(now())
+  bookings        Booking[]
+  memberships     Membership[]
+  payments        Payment[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model Booking {
+  id                       String    @id @default(cuid())
+  bookingCode              String    @unique // HYA-YYYY-XXXXXX
+  customerId               String
+  customer                 Customer  @relation(fields: [customerId], references: [id])
+  serviceId                String?
+  service                  Service?  @relation(fields: [serviceId], references: [id])
+  serviceNameSnapshot      String
+  durationMinutesSnapshot  Int
+  pricePkrSnapshot         Int
+  therapistId              String?
+  therapist                Therapist? @relation(fields: [therapistId], references: [id])
+  therapistPreference      String    @default("NO_PREFERENCE") // SPECIFIC | NO_PREFERENCE
+  roomId                   String?
+  room                     Room?     @relation(fields: [roomId], references: [id])
+  startAt                  DateTime  // UTC storage; Asia/Karachi display
+  endAt                    DateTime
+  bufferMinutesSnapshot    Int       @default(10)
+  status                   String    @default("PENDING") // PENDING | CONFIRMED | COMPLETED | CANCELLED | NO_SHOW
+  source                   String    @default("WEBSITE") // WEBSITE | WHATSAPP | WALK_IN | PHONE
+  notes                    String    @default("")
+  internalNotes            String    @default("")
+  membershipId             String?
+  membership               Membership? @relation(fields: [membershipId], references: [id])
+  creditFunded             Boolean   @default(false)
+  creditsUsed              Int       @default(0)
+  discountPkr              Int       @default(0)
+  cancellationReason       String?
+  cancelledLate            Boolean   @default(false)
+  override                 Boolean   @default(false)
+  overrideReason           String?
+  idempotencyKey           String?   @unique
+  history                  BookingHistory[]
+  payments                 Payment[]
+  ledgerEntries            CreditLedger[]
+  createdAt                DateTime  @default(now())
+  updatedAt                DateTime  @updatedAt
+
+  @@index([startAt])
+  @@index([status])
+  @@index([therapistId, startAt])
+  @@index([customerId])
+}
+
+model BookingHistory {
+  id         String   @id @default(cuid())
+  bookingId  String
+  booking    Booking  @relation(fields: [bookingId], references: [id], onDelete: Cascade)
+  oldStatus  String?
+  newStatus  String?
+  action     String // created | status_change | reschedule | reassign | override | payment_recorded
+  actorUserId String?
+  actor      User?    @relation(fields: [actorUserId], references: [id])
+  actorLabel String   @default("system")
+  reason     String?
+  metadata   String   @default("{}") // JSON
+  createdAt  DateTime @default(now())
+
+  @@index([bookingId])
+}
+
+model Payment {
+  id           String      @id @default(cuid())
+  bookingId    String?
+  booking      Booking?    @relation(fields: [bookingId], references: [id])
+  membershipId String?
+  membership   Membership? @relation(fields: [membershipId], references: [id])
+  customerId   String
+  customer     Customer    @relation(fields: [customerId], references: [id])
+  amountPkr    Int
+  method       String // CASH | CARD | BANK_TRANSFER | MEMBERSHIP_CREDIT | COMPLIMENTARY
+  recordedById String?
+  recordedBy   User?       @relation(fields: [recordedById], references: [id])
+  note         String      @default("")
+  createdAt    DateTime    @default(now())
+}
+
+model MembershipPlan {
+  id             String       @id @default(cuid())
+  name           String
+  pricePkr       Int
+  credits        Int
+  validityMonths Int
+  freeFacials    Int          @default(0)
+  priorityBooking Boolean     @default(false)
+  highlighted    Boolean      @default(false)
+  active         Boolean      @default(true)
+  sortOrder      Int          @default(0)
+  description    String       @default("")
+  memberships    Membership[]
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Membership {
+  id               String         @id @default(cuid())
+  customerId       String
+  customer         Customer       @relation(fields: [customerId], references: [id])
+  planId           String
+  plan             MembershipPlan @relation(fields: [planId], references: [id])
+  planNameSnapshot String
+  pricePaidPkr     Int
+  creditsTotal     Int
+  freeFacialsTotal Int            @default(0)
+  freeFacialsUsed  Int            @default(0)
+  startDate        DateTime
+  expiryDate       DateTime
+  status           String         @default("ACTIVE") // ACTIVE | EXPIRED | FROZEN
+  soldById         String?
+  soldBy           User?          @relation(fields: [soldById], references: [id])
+  bookings         Booking[]
+  ledger           CreditLedger[]
+  payments         Payment[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+}
+
+model CreditLedger {
+  id           String      @id @default(cuid())
+  membershipId String
+  membership   Membership  @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  bookingId    String?
+  booking      Booking?    @relation(fields: [bookingId], references: [id])
+  type         String // GRANT | DEDUCTION | RETURN | ADJUSTMENT | EXPIRY | FACIAL_GRANT | FACIAL_REDEMPTION
+  creditsDelta Int // signed
+  balanceAfter Int
+  reason       String      @default("")
+  createdById  String?
+  createdAt    DateTime    @default(now())
+
+  @@index([membershipId])
+}
+
+model PackageDeal {
+  id          String    @id @default(cuid())
+  title       String
+  description String    @default("")
+  pricePkr    Int
+  wasPricePkr Int?
+  imageUrl    String?
+  validFrom   DateTime?
+  validTo     DateTime?
+  active      Boolean   @default(true)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  imageUrl  String
+  category  String   @default("Ambience")
+  altText   String
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Testimonial {
+  id               String   @id @default(cuid())
+  customerFirstName String
+  area             String   @default("")
+  rating           Int      @default(5)
+  text             String
+  approved         Boolean  @default(false)
+  sortOrder        Int      @default(0)
+  createdAt        DateTime @default(now())
+}
+
+model Lead {
+  id           String   @id @default(cuid())
+  name         String
+  mobile       String
+  type         String   @default("contact") // membership_enquiry | contact | callback
+  planInterest String?
+  message      String   @default("")
+  status       String   @default("NEW") // NEW | CONTACTED | CLOSED
+  createdAt    DateTime @default(now())
+}
+
+model FaqItem {
+  id         String  @id @default(cuid())
+  question   String
+  answer     String
+  pageContext String @default("general")
+  sortOrder  Int     @default(0)
+  active     Boolean @default(true)
+}
+
+model ContentBlock {
+  key       String   @id
+  title     String   @default("")
+  body      String   @default("")
+  updatedAt DateTime @updatedAt
+}
+
+model NotificationLog {
+  id          String   @id @default(cuid())
+  bookingId   String?
+  channel     String // WHATSAPP_LINK | EMAIL | SMS
+  recipient   String
+  templateKey String   @default("")
+  status      String   @default("logged")
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String
+  entityType String   @default("")
+  entityId   String   @default("")
+  summary    String   @default("")
+  createdAt  DateTime @default(now())
+}
+
+model BookingCounter {
+  year    Int @id
+  lastSeq Int @default(0)
+}
