@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 
 export async function GET(req: Request) {
   const auth = await requireAdmin();
-  if ("error" in auth) return fail(auth.error.toUpperCase(), "Not authorised.", auth.status);
+  if (!("user" in auth)) return fail(auth.error.toUpperCase(), "Not authorised.", auth.status);
   const url = new URL(req.url);
   const status = url.searchParams.get("status") || undefined;
   const search = url.searchParams.get("search") || undefined;

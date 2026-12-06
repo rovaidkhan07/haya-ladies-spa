@@ -41,8 +41,10 @@ async function dayContext(dateStr: string) {
   return { settings, buffer, interval, weekday, hours, closure, rooms, bookings, therapists };
 }
 
+type DayCtx = Awaited<ReturnType<typeof dayContext>>;
+
 function therapistFree(
-  t: (typeof DayCtx)["therapists"][number],
+  t: DayCtx["therapists"][number],
   dateStr: string,
   start: Date,
   endWithBuffer: Date,
@@ -57,8 +59,6 @@ function therapistFree(
   if (t.leaves.some((l) => l.startDate <= dateStr && l.endDate >= dateStr)) return false;
   return !bookings.some((b) => b.therapistId === t.id && overlaps(start, endWithBuffer, b));
 }
-
-type DayCtx = Awaited<ReturnType<typeof dayContext>>;
 
 /** Is one specific slot bookable? Used by both slot listing and booking creation. */
 export function slotBookable(

@@ -65,7 +65,9 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   return { id: user.id, name: user.name, email: user.email, role: user.role };
 }
 
-export async function requireAdmin(minRole: "ADMIN" | "RECEPTIONIST" = "RECEPTIONIST") {
+export async function requireAdmin(
+  minRole: "ADMIN" | "RECEPTIONIST" = "RECEPTIONIST"
+): Promise<{ user: SessionUser } | { error: "unauthorized" | "forbidden"; status: number }> {
   const user = await getSessionUser();
   if (!user) return { error: "unauthorized" as const, status: 401 };
   if (minRole === "ADMIN" && user.role !== "ADMIN") return { error: "forbidden" as const, status: 403 };

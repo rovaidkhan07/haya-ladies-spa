@@ -15,7 +15,8 @@ const schema = z.object({
 
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdmin();
-  if ("error" in auth) return fail(auth.error.toUpperCase(), "Not authorised.", auth.status);
+  if (!("user" in auth)) return fail(auth.error.toUpperCase(), "Not authorised.", auth.status);
+  const user = auth.user;
   const { id } = await params;
   let body: unknown;
   try { body = await req.json(); } catch { return fail("VALIDATION", "Invalid request."); }
@@ -39,7 +40,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     await tx.bookingHistory.create({
       data: {
         bookingId: id, oldStatus: booking.status, newStatus: parsed.data.status,
-        action: "status_change", actorUserId: auth.user.id, actorLabel: auth.user.name,
+        action: "status_change", actorUserId: user.id, actorLabel: user.name,
         reason: parsed.data.reason,
       },
     });
@@ -56,7 +57,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
         await tx.creditLedger.create({
           data: {
             membershipId: booking.membershipId, bookingId: id, type: "DEDUCTION",
-            creditsDelta: -booking.creditsUsed, balanceAfter: balance, createdById: auth.user.id,
+            creditsDelta: -booking.creditsUsed, balanceAfter: balance, createdById: user.id,
           },
         });
       }
@@ -65,11 +66,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
           data: {
             bookingId: id, customerId: booking.customerId,
             amountPkr: parsed.data.payment.amountPkr, method: parsed.data.payment.method,
-            recordedById: auth.user.id,
+            recordedById: user.id,
           },
         });
         await tx.bookingHistory.create({
-          data: { bookingId: id, action: "payment_recorded", actorUserId: auth.user.id, actorLabel: auth.user.name },
+          data: { bookingId: id, action: "payment_recorded", actorUserId: user.id, actorLabel: user.name },
         });
       }
     }

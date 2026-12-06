@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 
 type Duration = { minutes: number; pricePkr: number; wasPricePkr: number | null };
 type Service = { id: string; name: string; slug: string; shortDescription: string; category: string; durations: Duration[] };
@@ -26,7 +26,7 @@ export default function BookingFlow({ initialServiceSlug }: { initialServiceSlug
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<{ bookingCode: string; whatsappUrl: string | null } | null>(null);
-  const idempotencyKey = useMemo(() => Math.random().toString(36).slice(2) + Date.now().toString(36), []);
+  const idempotencyKey = useId();
 
   useEffect(() => {
     fetch("/api/services").then((r) => r.json()).then((j) => {
@@ -57,8 +57,6 @@ export default function BookingFlow({ initialServiceSlug }: { initialServiceSlug
       setDate((prev) => (j.data.some((d: DateAvail) => d.date === prev && d.available) ? prev : first?.date ?? ""));
     }
   }, [duration, therapistId]);
-
-  useEffect(() => { if (step === 2) loadDates(); }, [step, loadDates]);
 
   useEffect(() => {
     if (step !== 2 || !date || !duration) return;
@@ -226,7 +224,7 @@ export default function BookingFlow({ initialServiceSlug }: { initialServiceSlug
           <button type="button" disabled={step === 0} onClick={() => setStep((s) => Math.max(0, s - 1))}
             className="rounded-full px-6 py-3 border border-emerald text-emerald font-semibold min-h-[44px] disabled:opacity-40">Back</button>
           {step < 3 ? (
-            <button type="button" disabled={!canNext} onClick={() => setStep((s) => s + 1)}
+            <button type="button" disabled={!canNext} onClick={() => { const next = step + 1; setStep(next); if (next === 2) loadDates(); }}
               className="rounded-full px-6 py-3 bg-emerald text-white font-semibold min-h-[44px] disabled:opacity-40">Continue</button>
           ) : (
             <button type="button" disabled={!canNext || submitting} onClick={submit}
