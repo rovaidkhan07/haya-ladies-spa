@@ -1,4 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
+import Reveal from "@/components/Reveal";
+import { GALLERY, IMAGES, serviceImage, teamImage } from "@/lib/images";
 import { prisma } from "@/lib/db";
 import { formatPkr } from "@/lib/format";
 import { getPublicSettings } from "@/lib/settings";
@@ -24,23 +27,32 @@ export default async function HomePage() {
 
   return (
     <>
-      <section className="bg-gradient-to-b from-blush/60 to-cream">
-        <div className="mx-auto max-w-[1200px] px-4 py-16 sm:py-24 text-center">
+      <section className="relative overflow-hidden">
+        <Image
+          src={IMAGES.hero.src}
+          alt={IMAGES.hero.alt}
+          fill
+          priority
+          sizes="100vw"
+          className="hero-img object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-cream/85 via-cream/70 to-cream/90" aria-hidden="true" />
+        <div className="relative mx-auto max-w-[1200px] px-4 py-20 sm:py-32 text-center">
           <p className="section-label">{s.cityLabel} · Ladies Only</p>
-          <h1 className="font-display text-5xl sm:text-6xl font-semibold mt-4 leading-tight">
+          <h1 className="font-display text-5xl sm:text-7xl font-semibold mt-4 leading-tight">
             A Sanctuary of Calm,<br />Just for Her
           </h1>
-          <p className="text-muted max-w-xl mx-auto mt-5 leading-relaxed">
+          <p className="text-ink/80 max-w-xl mx-auto mt-5 leading-relaxed">
             Female therapists only, private lockable rooms, sealed fresh linen — and every price
             published openly. This is the ladies-only spa the twin cities have been waiting for.
           </p>
           <div className="flex flex-wrap justify-center gap-3 mt-8">
-            <Link href="/booking" className="bg-emerald text-white rounded-full px-7 py-3 font-semibold min-h-[44px] inline-flex items-center">Book Your Session</Link>
-            <Link href="/services" className="border border-emerald text-emerald rounded-full px-7 py-3 font-semibold min-h-[44px] inline-flex items-center">View Prices</Link>
+            <Link href="/booking" className="btn-primary px-7 py-3">Book Your Session</Link>
+            <Link href="/services" className="btn-outline px-7 py-3">View Prices</Link>
           </div>
-          <div className="flex flex-wrap justify-center gap-2 mt-8 text-xs">
+          <div className="flex flex-wrap justify-center gap-2 mt-8 text-xs font-medium">
             {["100% Ladies Only", "Certified Female Therapists", "Sealed Fresh Linen", "Published Prices"].map((c) => (
-              <span key={c} className="bg-white rounded-full px-4 py-2 card-shadow">{c}</span>
+              <span key={c} className="bg-white/90 backdrop-blur rounded-full px-4 py-2 card-shadow">{c}</span>
             ))}
           </div>
         </div>
@@ -54,20 +66,28 @@ export default async function HomePage() {
             <p className="section-label text-center">Our Services</p>
             <h2 className="font-display text-3xl sm:text-4xl text-center mt-2 mb-8">Featured treatments</h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {featured.map((svc) => {
+              {featured.map((svc, i) => {
                 const d = svc.durations[0];
+                const img = svc.imageUrl ? { src: svc.imageUrl, alt: svc.name } : serviceImage(svc.slug, svc.name);
                 return (
-                  <div key={svc.id} className="bg-white rounded-2xl card-shadow p-6 flex flex-col">
+                  <Reveal key={svc.id} delay={(i % 3) * 90}>
+                  <div className="bg-white rounded-2xl card-shadow card-hover overflow-hidden flex flex-col h-full">
+                    <div className="relative h-48 overflow-hidden">
+                      <Image src={img.src} alt={img.alt} fill loading="lazy" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
+                    </div>
+                    <div className="p-6 flex flex-col flex-1">
                     <h3 className="font-display text-2xl">{svc.name}</h3>
                     <p className="text-sm text-muted mt-2 flex-1">{svc.shortDescription}</p>
                     {d && (
                       <p className="mt-4">
-                        <span className="text-gold font-semibold text-xl">{formatPkr(d.pricePkr)}</span>
+                        <span className="text-gold-dark font-semibold text-xl">{formatPkr(d.pricePkr)}</span>
                         <span className="text-muted text-sm"> · {d.minutes} min</span>
                       </p>
                     )}
-                    <Link href={`/booking?service=${svc.slug}`} className="mt-4 bg-emerald text-white rounded-full px-5 py-2.5 text-sm font-semibold text-center min-h-[44px] inline-flex items-center justify-center">Book</Link>
+                    <Link href={`/booking?service=${svc.slug}`} className="btn-primary mt-4 px-5 py-2.5 text-sm">Book</Link>
+                    </div>
                   </div>
+                  </Reveal>
                 );
               })}
             </div>
@@ -82,15 +102,15 @@ export default async function HomePage() {
             <h2 className="font-display text-3xl sm:text-4xl text-center mt-2 mb-8">Calm, all year round</h2>
             <div className="grid gap-5 md:grid-cols-3">
               {plans.map((p) => (
-                <div key={p.id} className={`rounded-2xl p-6 ${p.highlighted ? "bg-white text-ink" : "bg-white/10"}`}>
+                <div key={p.id} className={`rounded-2xl p-6 card-hover ${p.highlighted ? "bg-white text-ink" : "bg-white/10"}`}>
                   <h3 className="font-display text-2xl">{p.name}</h3>
                   <p className={`text-sm mt-1 ${p.highlighted ? "text-muted" : "text-white/75"}`}>{p.credits} sessions · {p.validityMonths} months{p.freeFacials ? ` · +${p.freeFacials} free facial${p.freeFacials > 1 ? "s" : ""}` : ""}</p>
-                  <p className="text-gold font-semibold text-2xl mt-4">{formatPkr(p.pricePkr)}</p>
+                  <p className="text-gold-dark font-semibold text-2xl mt-4">{formatPkr(p.pricePkr)}</p>
                 </div>
               ))}
             </div>
             <div className="text-center mt-8">
-              <Link href="/memberships" className="bg-gold text-ink rounded-full px-7 py-3 font-semibold min-h-[44px] inline-flex items-center">Explore Memberships</Link>
+              <Link href="/memberships" className="btn-gold px-7 py-3">Explore Memberships</Link>
             </div>
           </div>
         </section>
@@ -102,12 +122,14 @@ export default async function HomePage() {
         <div className="grid gap-5 md:grid-cols-3 text-center">
           {[["1", "Choose your treatment", "Pick a service, therapist and a time that suits you — real availability, shown live."],
             ["2", "Confirm on WhatsApp", "We confirm your booking personally on WhatsApp. No payment is taken online."],
-            ["3", "Arrive and relax", "Arrive 10 minutes early. Your full treatment time is protected — always."]].map(([n, t, d]) => (
-            <div key={n} className="bg-white rounded-2xl card-shadow p-6">
-              <p className="font-display text-4xl text-gold">{n}</p>
+            ["3", "Arrive and relax", "Arrive 10 minutes early. Your full treatment time is protected — always."]].map(([n, t, d], i) => (
+            <Reveal key={n} delay={i * 90}>
+            <div className="bg-white rounded-2xl card-shadow card-hover p-6 h-full">
+              <p className="font-display text-4xl text-gold-dark">{n}</p>
               <h3 className="font-display text-xl mt-2">{t}</h3>
               <p className="text-sm text-muted mt-2">{d}</p>
             </div>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -118,17 +140,42 @@ export default async function HomePage() {
             <p className="section-label text-center">Our Team</p>
             <h2 className="font-display text-3xl sm:text-4xl text-center mt-2 mb-8">Meet your therapists</h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              {therapists.map((t) => (
-                <div key={t.id} className="bg-white rounded-2xl card-shadow p-6 text-center">
-                  <div className="w-20 h-20 mx-auto rounded-full bg-blush flex items-center justify-center font-display text-3xl text-emerald">{t.name.charAt(0)}</div>
+              {therapists.map((t, i) => {
+                const img = t.photoUrl ? { src: t.photoUrl, alt: t.name } : teamImage(i);
+                return (
+                <Reveal key={t.id} delay={(i % 4) * 80}>
+                <div className="bg-white rounded-2xl card-shadow card-hover overflow-hidden text-center h-full pb-6">
+                  <div className="relative h-32 overflow-hidden">
+                    <Image src={img.src} alt={img.alt} fill loading="lazy" sizes="(max-width: 640px) 100vw, 25vw" className="object-cover" />
+                  </div>
+                  <div className="relative w-20 h-20 mx-auto -mt-10 rounded-full bg-blush ring-4 ring-white flex items-center justify-center font-display text-3xl text-emerald">{t.name.charAt(0)}</div>
                   <h3 className="font-display text-xl mt-3">{t.name}</h3>
-                  <p className="text-sm text-muted mt-1">{JSON.parse(t.specialties || "[]").join(" · ")}</p>
+                  <p className="text-sm text-muted mt-1 px-4">{JSON.parse(t.specialties || "[]").join(" · ")}</p>
                 </div>
-              ))}
+                </Reveal>
+                );
+              })}
             </div>
           </div>
         </section>
       )}
+
+      <section className="mx-auto max-w-[1200px] px-4 py-14" aria-label="Inside Haya gallery">
+        <p className="section-label text-center">Inside Haya</p>
+        <h2 className="font-display text-3xl sm:text-4xl text-center mt-2 mb-8">A calm you can see</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {GALLERY.map((g, i) => (
+            <Reveal key={g.src} delay={(i % 3) * 90}>
+              <figure className="relative h-64 rounded-2xl overflow-hidden card-shadow card-hover group">
+                <Image src={g.src} alt={g.alt} fill loading="lazy" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
+                <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 to-transparent text-white text-sm font-medium px-4 pt-10 pb-3">
+                  {g.caption}
+                </figcaption>
+              </figure>
+            </Reveal>
+          ))}
+        </div>
+      </section>
 
       {faqs.length > 0 && (
         <section className="mx-auto max-w-[800px] px-4 py-12">
@@ -136,7 +183,7 @@ export default async function HomePage() {
           <h2 className="font-display text-3xl sm:text-4xl text-center mt-2 mb-8">Frequently asked</h2>
           <div className="space-y-3">
             {faqs.map((f) => (
-              <details key={f.id} className="bg-white rounded-2xl card-shadow p-5">
+              <details key={f.id} className="bg-white rounded-2xl card-shadow card-hover p-5">
                 <summary className="cursor-pointer font-medium min-h-[44px] flex items-center">{f.question}</summary>
                 <p className="text-sm text-muted mt-2 leading-relaxed">{f.answer}</p>
               </details>
@@ -171,7 +218,7 @@ export default async function HomePage() {
 
       <section className="mx-auto max-w-[1200px] px-4 py-14 text-center">
         <h2 className="font-display text-3xl sm:text-4xl">Your hour of calm is waiting</h2>
-        <Link href="/booking" className="inline-flex items-center bg-emerald text-white rounded-full px-8 py-3 font-semibold mt-6 min-h-[44px]">Book Now</Link>
+        <Link href="/booking" className="btn-primary px-8 py-3 mt-6">Book Now</Link>
       </section>
     </>
   );

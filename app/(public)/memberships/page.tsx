@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { prisma } from "@/lib/db";
 import { formatPkr } from "@/lib/format";
 import { getPublicSettings, waLink } from "@/lib/settings";
@@ -20,6 +21,10 @@ export default async function MembershipsPage() {
         completed, and returned automatically when you cancel at least 3 hours ahead. Unused credits
         expire at the end of your plan&apos;s validity — we will remind you before that happens.
       </p>
+
+      <div className="relative h-64 sm:h-80 rounded-3xl overflow-hidden card-shadow mt-10">
+        <Image src="/images/spa-detail.jpg" alt="Fresh towels, rose petals and essential oils at Haya Ladies Spa" fill priority sizes="(max-width: 1200px) 100vw, 1200px" className="object-cover" />
+      </div>
       <div className="grid gap-5 md:grid-cols-3 mt-10">
         {plans.map((p) => {
           const per = Math.round(p.pricePkr / p.credits);

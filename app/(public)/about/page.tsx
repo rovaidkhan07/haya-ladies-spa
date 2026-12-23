@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { prisma } from "@/lib/db";
 import { Promises } from "@/components/SiteChrome";
 
@@ -20,9 +21,14 @@ export default async function AboutPage() {
           standalone ladies-only spa. Haya is that place: women only, in every role, in every room.
         </p>
       </div>
+      <div className="mx-auto max-w-[1200px] px-4">
+      <div className="relative h-64 sm:h-80 rounded-3xl overflow-hidden card-shadow mt-10">
+        <Image src="/images/treatment-room.jpg" alt="Private lockable treatment room at Haya Ladies Spa" fill priority sizes="(max-width: 1200px) 100vw, 1200px" className="object-cover" />
+      </div>
+      </div>
       <Promises />
       <div className="mx-auto max-w-[800px] px-4">
-        <div className="bg-white rounded-2xl card-shadow p-7">
+        <div className="bg-white rounded-2xl card-shadow card-hover p-7">
           <h2 className="font-display text-2xl mb-3">{hygiene?.title ?? "Hygiene & Safety"}</h2>
           <p className="text-muted leading-relaxed whitespace-pre-line">{hygiene?.body}</p>
           <ul className="mt-5 space-y-2 text-sm text-muted">
