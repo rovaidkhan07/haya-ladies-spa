@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { prisma } from "@/lib/db";
 import { getPublicSettings, waLink } from "@/lib/settings";
 import LeadForm from "@/components/LeadForm";
@@ -13,7 +14,11 @@ export default async function ContactPage() {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12">
       <p className="section-label text-center">Contact</p>
-      <h1 className="font-display text-4xl sm:text-5xl text-center mt-2 mb-10">We would love to hear from you</h1>
+      <h1 className="font-display text-4xl sm:text-5xl text-center mt-2">We would love to hear from you</h1>
+      <div className="relative h-64 sm:h-80 rounded-3xl overflow-hidden card-shadow mt-10">
+        <Image src="/images/hero-lounge.jpg" alt="The emerald and gold relaxation lounge at Haya Ladies Spa" fill priority sizes="(max-width: 1200px) 100vw, 1200px" className="object-cover" />
+      </div>
+      <div className="mb-10" />
       <div className="grid gap-6 md:grid-cols-2">
         <div className="space-y-5">
           <div className="bg-white rounded-2xl card-shadow p-6">

@@ -1,4 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
+import Reveal from "@/components/Reveal";
+import { serviceImage } from "@/lib/images";
 import { prisma } from "@/lib/db";
 import { formatPkr } from "@/lib/format";
 
@@ -27,15 +30,22 @@ export default async function ServicesPage() {
       </p>
       <div className="flex flex-wrap justify-center gap-2 mt-8">
         {visible.map((c) => (
-          <a key={c.id} href={`#${c.slug}`} className="bg-white rounded-full px-4 py-2 text-sm card-shadow min-h-[44px] inline-flex items-center">{c.name}</a>
+          <a key={c.id} href={`#${c.slug}`} className="bg-white rounded-full px-4 py-2 text-sm card-shadow min-h-[44px] inline-flex items-center transition-all hover:bg-emerald hover:text-white hover:-translate-y-0.5">{c.name}</a>
         ))}
       </div>
       {visible.map((c) => (
         <section key={c.id} id={c.slug} className="mt-14">
           <h2 className="font-display text-3xl mb-6">{c.name}</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {c.services.map((svc) => (
-              <div key={svc.id} className="bg-white rounded-2xl card-shadow p-6 flex flex-col">
+            {c.services.map((svc, i) => {
+              const img = svc.imageUrl ? { src: svc.imageUrl, alt: svc.name } : serviceImage(svc.slug, svc.name);
+              return (
+              <Reveal key={svc.id} delay={(i % 3) * 90}>
+              <div className="bg-white rounded-2xl card-shadow card-hover overflow-hidden flex flex-col h-full">
+                <div className="relative h-44 overflow-hidden">
+                  <Image src={img.src} alt={img.alt} fill loading="lazy" sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover" />
+                </div>
+                <div className="p-6 flex flex-col flex-1">
                 <h3 className="font-display text-2xl">{svc.name}</h3>
                 <p className="text-sm text-muted mt-2 flex-1">{svc.shortDescription}</p>
                 <ul className="mt-4 space-y-2">
@@ -44,7 +54,7 @@ export default async function ServicesPage() {
                       <span>{d.minutes} min</span>
                       <span>
                         {d.wasPricePkr && <span className="line-through text-muted mr-2">{formatPkr(d.wasPricePkr)}</span>}
-                        <span className="text-gold font-semibold">{formatPkr(d.pricePkr)}</span>
+                        <span className="text-gold-dark font-semibold">{formatPkr(d.pricePkr)}</span>
                         {d.wasPricePkr && (
                           <span className="ml-2 bg-blush text-rose text-xs font-semibold rounded-full px-2 py-0.5">
                             SAVE {Math.round((1 - d.pricePkr / d.wasPricePkr) * 100)}%
@@ -54,9 +64,12 @@ export default async function ServicesPage() {
                     </li>
                   ))}
                 </ul>
-                <Link href={`/booking?service=${svc.slug}`} className="mt-5 bg-emerald text-white rounded-full px-5 py-2.5 text-sm font-semibold text-center min-h-[44px] inline-flex items-center justify-center">Book this treatment</Link>
+                <Link href={`/booking?service=${svc.slug}`} className="btn-primary mt-5 px-5 py-2.5 text-sm">Book this treatment</Link>
+                </div>
               </div>
-            ))}
+              </Reveal>
+              );
+            })}
           </div>
         </section>
       ))}
