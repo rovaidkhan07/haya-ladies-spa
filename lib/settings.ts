@@ -2,15 +2,23 @@ import { prisma } from "./db";
 import { DEFAULT_SETTINGS } from "./site-config";
 
 export async function getSettings(): Promise<Record<string, string>> {
-  const rows = await prisma.setting.findMany();
   const out: Record<string, string> = { ...DEFAULT_SETTINGS };
-  for (const r of rows) out[r.key] = r.value;
+  try {
+    const rows = await prisma.setting.findMany();
+    for (const r of rows) out[r.key] = r.value;
+  } catch {
+    // Defaults keep pre-rendering and public layout rendering safe without a build-time DB binding.
+  }
   return out;
 }
 
 export async function getSetting(key: string): Promise<string> {
-  const row = await prisma.setting.findUnique({ where: { key } });
-  return row?.value ?? DEFAULT_SETTINGS[key] ?? "";
+  try {
+    const row = await prisma.setting.findUnique({ where: { key } });
+    return row?.value ?? DEFAULT_SETTINGS[key] ?? "";
+  } catch {
+    return DEFAULT_SETTINGS[key] ?? "";
+  }
 }
 
 /** Public-safe subset only — never expose internal settings. */

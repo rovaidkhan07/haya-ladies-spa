@@ -19,7 +19,7 @@ export default async function ServicesPage() {
         include: { durations: { where: { active: true }, orderBy: { minutes: "asc" } } },
       },
     },
-  });
+  }).catch(() => []);
   const visible = categories.filter((c) => c.services.length > 0);
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12">

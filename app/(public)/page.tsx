@@ -17,11 +17,11 @@ export default async function HomePage() {
       include: { durations: { where: { active: true }, orderBy: { minutes: "asc" } } },
       orderBy: { sortOrder: "asc" },
       take: 6,
-    }),
-    prisma.membershipPlan.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
-    prisma.therapist.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" }, take: 4 }),
-    prisma.faqItem.findMany({ where: { active: true, pageContext: { in: ["home", "general"] } }, orderBy: { sortOrder: "asc" } }),
-    prisma.businessHours.findMany({ orderBy: { weekday: "asc" } }),
+    }).catch(() => []),
+    prisma.membershipPlan.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }).catch(() => []),
+    prisma.therapist.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" }, take: 4 }).catch(() => []),
+    prisma.faqItem.findMany({ where: { active: true, pageContext: { in: ["home", "general"] } }, orderBy: { sortOrder: "asc" } }).catch(() => []),
+    prisma.businessHours.findMany({ orderBy: { weekday: "asc" } }).catch(() => []),
   ]);
   const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 

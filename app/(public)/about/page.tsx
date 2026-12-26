@@ -7,8 +7,8 @@ export const metadata = { title: "Our Promise | Haya Ladies Spa" };
 
 export default async function AboutPage() {
   const [therapists, hygiene] = await Promise.all([
-    prisma.therapist.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
-    prisma.contentBlock.findUnique({ where: { key: "hygiene" } }),
+    prisma.therapist.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }).catch(() => []),
+    prisma.contentBlock.findUnique({ where: { key: "hygiene" } }).catch(() => null),
   ]);
   return (
     <div className="py-12">

@@ -8,7 +8,7 @@ export const metadata = { title: "Contact | Haya Ladies Spa" };
 
 export default async function ContactPage() {
   const s = await getPublicSettings();
-  const hours = await prisma.businessHours.findMany({ orderBy: { weekday: "asc" } });
+  const hours = await prisma.businessHours.findMany({ orderBy: { weekday: "asc" } }).catch(() => []);
   const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const wa = waLink(s.whatsapp, "Assalam-o-Alaikum, I have a question about Haya Ladies Spa.");
   return (

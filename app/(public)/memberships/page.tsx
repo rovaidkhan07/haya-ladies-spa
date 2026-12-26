@@ -9,8 +9,8 @@ export const metadata = { title: "Memberships | Haya Ladies Spa" };
 export default async function MembershipsPage() {
   const s = await getPublicSettings();
   const [plans, faqs] = await Promise.all([
-    prisma.membershipPlan.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }),
-    prisma.faqItem.findMany({ where: { active: true, pageContext: "memberships" }, orderBy: { sortOrder: "asc" } }),
+    prisma.membershipPlan.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" } }).catch(() => []),
+    prisma.faqItem.findMany({ where: { active: true, pageContext: "memberships" }, orderBy: { sortOrder: "asc" } }).catch(() => []),
   ]);
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12">
