@@ -17,6 +17,7 @@ export default function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    el.classList.add("reveal-ready");
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {

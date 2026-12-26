@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { readApiJson } from "@/lib/api-client";
 
 const NEXT: Record<string, string[]> = {
   PENDING: ["CONFIRMED", "CANCELLED", "NO_SHOW"],
@@ -29,7 +30,7 @@ export default function BookingStatusActions({ bookingId, status, pricePkr }: { 
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: next, payment }),
     });
-    const j = await res.json();
+    const j = await readApiJson<unknown>(res);
     setBusy(false);
     if (!j.ok) { setError(j.error?.message ?? "Could not update."); return; }
     router.refresh();

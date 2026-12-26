@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useId, useState } from "react";
+import { readApiJson } from "@/lib/api-client";
 
 type Duration = { minutes: number; pricePkr: number; wasPricePkr: number | null };
 type Service = { id: string; name: string; slug: string; shortDescription: string; category: string; durations: Duration[] };
@@ -29,9 +30,9 @@ export default function BookingFlow({ initialServiceSlug }: { initialServiceSlug
   const idempotencyKey = useId();
 
   useEffect(() => {
-    fetch("/api/services").then((r) => r.json()).then((j) => {
+    fetch("/api/services").then(readApiJson<Array<{ name: string; services: Service[] }>>).then((j) => {
       if (!j.ok) return;
-      const flat: Service[] = j.data.flatMap((c: { name: string; services: Service[] }) =>
+      const flat: Service[] = j.data.flatMap((c) =>
         c.services.map((s) => ({ ...s, category: c.name }))
       );
       setServices(flat);
@@ -43,14 +44,14 @@ export default function BookingFlow({ initialServiceSlug }: { initialServiceSlug
         }
       }
     });
-    fetch("/api/therapists").then((r) => r.json()).then((j) => { if (j.ok) setTherapists(j.data); });
+    fetch("/api/therapists").then(readApiJson<Therapist[]>).then((j) => { if (j.ok) setTherapists(j.data); });
   }, [initialServiceSlug]);
 
   const loadDates = useCallback(async () => {
     if (!duration) return;
     const q = new URLSearchParams({ durationMinutes: String(duration.minutes), range: "1" });
     if (therapistId) q.set("therapistId", therapistId);
-    const j = await (await fetch(`/api/availability?${q}`)).json();
+    const j = await readApiJson<DateAvail[]>(await fetch(`/api/availability?${q}`));
     if (j.ok) {
       setDates(j.data);
       const first = j.data.find((d: DateAvail) => d.available);
@@ -62,7 +63,7 @@ export default function BookingFlow({ initialServiceSlug }: { initialServiceSlug
     if (step !== 2 || !date || !duration) return;
     const q = new URLSearchParams({ durationMinutes: String(duration.minutes), date });
     if (therapistId) q.set("therapistId", therapistId);
-    fetch(`/api/availability?${q}`).then((r) => r.json()).then((j) => {
+    fetch(`/api/availability?${q}`).then(readApiJson<string[]>).then((j) => {
       if (j.ok) { setSlots(j.data); setSlot((p) => (j.data.includes(p) ? p : "")); }
     });
   }, [step, date, duration, therapistId]);
@@ -78,7 +79,7 @@ export default function BookingFlow({ initialServiceSlug }: { initialServiceSlug
         therapistId, date, slot, name, mobile, notes, idempotencyKey,
       }),
     });
-    const j = await res.json();
+    const j = await readApiJson<{ bookingCode: string; whatsappUrl: string | null }>(res);
     setSubmitting(false);
     if (!j.ok) {
       setError(j.error?.message ?? "Something went wrong.");

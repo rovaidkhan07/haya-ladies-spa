@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "haya-ladies-spa",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-25",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "haya-ladies-spa-db",
+      "database_id": "a9ca1eb8-2eca-4e71-ae15-2d2c151c0bad"
+    }
+  ],
+  "vars": {
+    "NEXT_TELEMETRY_DISABLED": "1"
+  },
+  "observability": {
+    "enabled": true
+  },
+  "placement": {
+    "mode": "smart"
+  }
+}

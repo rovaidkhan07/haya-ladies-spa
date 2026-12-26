@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { readApiJson } from "@/lib/api-client";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -14,7 +15,7 @@ export default function AdminLoginPage() {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: fd.get("email"), password: fd.get("password") }),
     });
-    const j = await res.json();
+    const j = await readApiJson<{ id: string; name: string; role: string }>(res);
     setLoading(false);
     if (!j.ok) { setError(j.error?.message ?? "Email or password is incorrect."); return; }
     router.push("/admin");

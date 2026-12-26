@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { readApiJson } from "@/lib/api-client";
 
 type Result = {
   bookingCode: string; status: string; serviceName: string; durationMinutes: number;
@@ -25,7 +26,7 @@ export default function BookingStatusPage() {
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ bookingCode: code, mobile }),
     });
-    const j = await res.json();
+    const j = await readApiJson<Result>(res);
     setLoading(false);
     if (!j.ok) setError(j.error?.message ?? "We could not find a booking with those details.");
     else setResult(j.data);
