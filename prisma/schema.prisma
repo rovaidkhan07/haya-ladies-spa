@@ -60,6 +60,8 @@ model Service {
   category         ServiceCategory @relation(fields: [categoryId], references: [id])
   name             String
   slug             String          @unique
+  atSpa            Boolean         @default(true)
+  atHome           Boolean         @default(true)
   shortDescription String
   description      String
   benefits         String          @default("[]") // JSON list of strings
@@ -174,6 +176,9 @@ model Booking {
   therapistPreference      String    @default("NO_PREFERENCE") // SPECIFIC | NO_PREFERENCE
   roomId                   String?
   room                     Room?     @relation(fields: [roomId], references: [id])
+  serviceLocation          String    @default("SPA") // SPA | HOME
+  homeAddress              String    @default("")
+  homeArea                 String    @default("")
   startAt                  DateTime  // UTC storage; Asia/Karachi display
   endAt                    DateTime
   bufferMinutesSnapshot    Int       @default(10)

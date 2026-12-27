@@ -13,7 +13,7 @@ const SETTINGS = {
   spa_name: "Haya Ladies Spa",
   domain: "hayaspa.pk",
   city_label: "Islamabad · Rawalpindi",
-  whatsapp_number: "",
+  whatsapp_number: "923425944150",
   phone_number: "",
   address: "",
   map_link: "",
@@ -158,7 +158,11 @@ const FAQS = [
 
 async function main() {
   for (const [key, value] of Object.entries(SETTINGS)) {
-    await prisma.setting.upsert({ where: { key }, update: {}, create: { key, value } });
+    await prisma.setting.upsert({
+      where: { key },
+      update: key === "whatsapp_number" ? { value } : {},
+      create: { key, value },
+    });
   }
   for (let weekday = 0; weekday <= 6; weekday++) {
     await prisma.businessHours.upsert({

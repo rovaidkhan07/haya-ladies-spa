@@ -66,7 +66,8 @@ export function slotBookable(
   dateStr: string,
   startHhmm: string,
   durationMinutes: number,
-  therapistId: string | null
+  therapistId: string | null,
+  location: "SPA" | "HOME" = "SPA"
 ): boolean {
   if (ctx.closure || !ctx.hours || ctx.hours.closed || ctx.rooms === 0) return false;
   const start = karachiToUtc(dateStr, startHhmm);
@@ -79,8 +80,10 @@ export function slotBookable(
   // Must be in the future
   if (start.getTime() <= Date.now()) return false;
   // Room capacity: overlapping bookings (incl. their buffers) must be < room count
-  const overlapping = ctx.bookings.filter((b) => overlaps(start, endWithBuffer, b));
-  if (overlapping.length >= ctx.rooms) return false;
+  if (location === "SPA") {
+    const overlapping = ctx.bookings.filter((b) => overlaps(start, endWithBuffer, b));
+    if (overlapping.length >= ctx.rooms) return false;
+  }
   // Therapist availability
   if (therapistId) {
     const t = ctx.therapists.find((x) => x.id === therapistId);
@@ -94,7 +97,8 @@ export function slotBookable(
 export async function getAvailableSlots(
   dateStr: string,
   durationMinutes: number,
-  therapistId: string | null
+  therapistId: string | null,
+  location: "SPA" | "HOME" = "SPA"
 ): Promise<string[]> {
   const ctx = await dayContext(dateStr);
   if (ctx.closure || !ctx.hours || ctx.hours.closed) return [];
@@ -103,7 +107,7 @@ export async function getAvailableSlots(
   const closeMins = parseInt(ctx.hours.closeTime.split(":")[0]) * 60 + parseInt(ctx.hours.closeTime.split(":")[1]);
   for (; mins + durationMinutes <= closeMins; mins += ctx.interval) {
     const hhmm = `${String(Math.floor(mins / 60)).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
-    if (slotBookable(ctx, dateStr, hhmm, durationMinutes, therapistId)) slots.push(hhmm);
+    if (slotBookable(ctx, dateStr, hhmm, durationMinutes, therapistId, location)) slots.push(hhmm);
   }
   return slots;
 }
@@ -112,13 +116,14 @@ export async function getAvailableSlots(
 export async function getDateAvailability(
   durationMinutes: number,
   therapistId: string | null,
-  windowDays: number
+  windowDays: number,
+  location: "SPA" | "HOME" = "SPA"
 ): Promise<{ date: string; available: boolean }[]> {
   const out: { date: string; available: boolean }[] = [];
   const start = todayKarachi();
   for (let i = 0; i < windowDays; i++) {
     const date = addDays(start, i);
-    const slots = await getAvailableSlots(date, durationMinutes, therapistId);
+    const slots = await getAvailableSlots(date, durationMinutes, therapistId, location);
     out.push({ date, available: slots.length > 0 });
   }
   return out;
@@ -131,6 +136,7 @@ export async function assertSlotBookable(
   startHhmm: string,
   durationMinutes: number,
   therapistId: string | null,
+  location: "SPA" | "HOME" = "SPA",
   excludeBookingId?: string
 ) {
   // Rebuild context from the transactional client so the check sees fresh rows.
@@ -149,7 +155,7 @@ export async function assertSlotBookable(
   if (excludeBookingId) bookings = bookings.filter((b) => b.id !== excludeBookingId);
   const therapists = await tx.therapist.findMany({ where: { active: true }, include: { schedules: true, leaves: true } });
   const ctx = { settings, buffer, interval: 30, weekday, hours, closure, rooms, bookings, therapists } as unknown as DayCtx;
-  if (!slotBookable(ctx, dateStr, startHhmm, durationMinutes, therapistId)) {
+  if (!slotBookable(ctx, dateStr, startHhmm, durationMinutes, therapistId, location)) {
     throw new Error("That time was just taken — please choose another slot.");
   }
   // For "no preference", pick the first free therapist so the booking is staffed.

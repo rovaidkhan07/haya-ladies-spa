@@ -78,6 +78,9 @@ export default async function HomePage() {
                     <div className="p-6 flex flex-col flex-1">
                     <h3 className="font-display text-2xl">{svc.name}</h3>
                     <p className="text-sm text-muted mt-2 flex-1">{svc.shortDescription}</p>
+                    <p className="text-xs font-semibold text-emerald mt-3">
+                      {svc.atSpa ? "At Spa" : ""}{svc.atSpa && svc.atHome ? " · " : ""}{svc.atHome ? "At Home · 60 min · Rs 6,000" : ""}
+                    </p>
                     {d && (
                       <p className="mt-4">
                         <span className="text-gold-dark font-semibold text-xl">{formatPkr(d.pricePkr)}</span>

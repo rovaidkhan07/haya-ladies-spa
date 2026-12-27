@@ -42,5 +42,8 @@ export async function POST(req: Request) {
     therapistName: booking.therapist ? booking.therapist.name.split(" ")[0] : null,
     startAt: booking.startAt.toISOString(),
     pricePkr: booking.pricePkrSnapshot,
+    serviceLocation: booking.serviceLocation,
+    homeAddress: booking.homeAddress,
+    homeArea: booking.homeArea,
   });
 }

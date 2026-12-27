@@ -8,7 +8,7 @@ export const SITE = {
   name: "Haya Ladies Spa",
   domain: "hayaspa.pk", // placeholder — unconfirmed until registrar checkout
   cityLabel: "Islamabad · Rawalpindi",
-  whatsapp: "", // PLACEHOLDER: e.g. "92300XXXXXXX" — empty hides WhatsApp buttons
+  whatsapp: "923425944150",
   phone: "", // PLACEHOLDER
   address: "", // PLACEHOLDER: "[ADDRESS — area to be confirmed]"
   mapLink: "", // PLACEHOLDER

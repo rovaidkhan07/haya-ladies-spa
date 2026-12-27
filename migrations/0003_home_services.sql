@@ -1,0 +1,8 @@
+ALTER TABLE "Service" ADD COLUMN "atSpa" BOOLEAN NOT NULL DEFAULT true;
+ALTER TABLE "Service" ADD COLUMN "atHome" BOOLEAN NOT NULL DEFAULT true;
+
+ALTER TABLE "Booking" ADD COLUMN "serviceLocation" TEXT NOT NULL DEFAULT 'SPA';
+ALTER TABLE "Booking" ADD COLUMN "homeAddress" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "Booking" ADD COLUMN "homeArea" TEXT NOT NULL DEFAULT '';
+
+UPDATE "Setting" SET "value" = '923425944150' WHERE "key" = 'whatsapp_number';

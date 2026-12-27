@@ -48,6 +48,9 @@ export default async function ServicesPage() {
                 <div className="p-6 flex flex-col flex-1">
                 <h3 className="font-display text-2xl">{svc.name}</h3>
                 <p className="text-sm text-muted mt-2 flex-1">{svc.shortDescription}</p>
+                <p className="text-xs font-semibold text-emerald mt-3">
+                  {svc.atSpa ? "At Spa" : ""}{svc.atSpa && svc.atHome ? " · " : ""}{svc.atHome ? "At Home · 60 min · Rs 6,000" : ""}
+                </p>
                 <ul className="mt-4 space-y-2">
                   {svc.durations.map((d) => (
                     <li key={d.id} className="flex items-baseline justify-between text-sm">

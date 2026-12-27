@@ -21,6 +21,7 @@ export async function GET() {
         services: c.services.map((s) => ({
           id: s.id, name: s.name, slug: s.slug, shortDescription: s.shortDescription,
           description: s.description, benefits: JSON.parse(s.benefits || "[]"), featured: s.featured,
+          atSpa: s.atSpa, atHome: s.atHome,
           durations: s.durations.map((d) => ({ minutes: d.minutes, pricePkr: d.pricePkr, wasPricePkr: d.wasPricePkr })),
         })),
       }))

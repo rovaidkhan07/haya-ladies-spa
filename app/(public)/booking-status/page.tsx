@@ -5,6 +5,7 @@ import { readApiJson } from "@/lib/api-client";
 type Result = {
   bookingCode: string; status: string; serviceName: string; durationMinutes: number;
   therapistName: string | null; startAt: string; pricePkr: number;
+  serviceLocation: "SPA" | "HOME"; homeAddress: string; homeArea: string;
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -57,6 +58,8 @@ export default function BookingStatusPage() {
           <dl className="text-sm mt-4 space-y-2">
             <div className="flex justify-between"><dt className="text-muted">Treatment</dt><dd>{result.serviceName} · {result.durationMinutes} min</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Therapist</dt><dd>{result.therapistName ?? "To be assigned"}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted">Location</dt><dd>{result.serviceLocation === "HOME" ? `Home · ${result.homeArea}` : "At the spa"}</dd></div>
+            {result.serviceLocation === "HOME" && <div className="flex justify-between gap-4"><dt className="text-muted">Address</dt><dd className="text-right">{result.homeAddress}</dd></div>}
             <div className="flex justify-between"><dt className="text-muted">When</dt><dd>{new Date(result.startAt).toLocaleString("en-GB", { timeZone: "Asia/Karachi", dateStyle: "medium", timeStyle: "short" })}</dd></div>
             <div className="flex justify-between"><dt className="text-muted">Price</dt><dd className="text-gold font-semibold">Rs {result.pricePkr.toLocaleString("en-PK")}</dd></div>
           </dl>
