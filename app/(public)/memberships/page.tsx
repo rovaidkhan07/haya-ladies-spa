@@ -2,9 +2,18 @@ import Image from "next/image";
 import { prisma } from "@/lib/db";
 import { formatPkr } from "@/lib/format";
 import { getPublicSettings, waLink } from "@/lib/settings";
+import Link from "next/link";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbJsonLd, faqJsonLd, pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Memberships | Haya Ladies Spa" };
+export const metadata = pageMetadata({
+  title: "Spa Memberships for Women | Haya Ladies Spa",
+  description:
+    "Haya spa memberships for women in Islamabad & Rawalpindi: session credits for regular massage and relaxation, honest published prices, priority booking.",
+  path: "/memberships",
+  keywords: ["spa membership women Islamabad", "ladies spa membership Rawalpindi", "massage membership ladies"],
+});
 
 export default async function MembershipsPage() {
   const s = await getPublicSettings();
@@ -14,12 +23,19 @@ export default async function MembershipsPage() {
   ]);
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-12">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Memberships", path: "/memberships" }])} />
       <p className="section-label text-center">Memberships</p>
       <h1 className="font-display text-4xl sm:text-5xl text-center mt-2">Regular calm, honest value</h1>
       <p className="text-center text-muted mt-3 max-w-xl mx-auto">
         One credit covers one 60-minute massage session. Credits are deducted only when a session is
         completed, and returned automatically when you cancel at least 3 hours ahead. Unused credits
         expire at the end of your plan&apos;s validity — we will remind you before that happens.
+      </p>
+      <p className="text-center text-sm text-muted mt-3">
+        Compare single-session{" "}
+        <Link href="/services" className="text-emerald font-medium hover:underline">services and prices</Link>{" "}
+        first, or read our{" "}
+        <Link href="/guides" className="text-emerald font-medium hover:underline">spa guides for women</Link>.
       </p>
 
       <div className="relative h-64 sm:h-80 rounded-3xl overflow-hidden card-shadow mt-10">
@@ -53,6 +69,7 @@ export default async function MembershipsPage() {
       </div>
       {faqs.length > 0 && (
         <div className="max-w-[800px] mx-auto mt-14 space-y-3">
+          <JsonLd data={faqJsonLd(faqs.map((f) => ({ question: f.question, answer: f.answer })))} />
           <h2 className="font-display text-3xl text-center mb-6">Membership questions</h2>
           {faqs.map((f) => (
             <details key={f.id} className="bg-white rounded-2xl card-shadow p-5">

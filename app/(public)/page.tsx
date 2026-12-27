@@ -6,6 +6,15 @@ import { prisma } from "@/lib/db";
 import { formatPkr } from "@/lib/format";
 import { getPublicSettings } from "@/lib/settings";
 import { Promises } from "@/components/SiteChrome";
+import JsonLd from "@/components/JsonLd";
+import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, HOME_EXTRA_FAQS, faqJsonLd, pageMetadata } from "@/lib/seo";
+
+export const metadata = pageMetadata({
+  title: DEFAULT_TITLE,
+  description: DEFAULT_DESCRIPTION,
+  path: "/",
+  keywords: ["ladies spa Islamabad", "ladies only spa Rawalpindi", "massage for women Islamabad", "home spa service for ladies"],
+});
 
 export const dynamic = "force-dynamic";
 
@@ -43,8 +52,10 @@ export default async function HomePage() {
             A Sanctuary of Calm,<br />Just for Her
           </h1>
           <p className="text-ink/80 max-w-xl mx-auto mt-5 leading-relaxed">
-            Female therapists only, private lockable rooms, sealed fresh linen — and every price
-            published openly. This is the ladies-only spa the twin cities have been waiting for.
+            Haya is a ladies-only spa in Islamabad and Rawalpindi: female therapists only,
+            private lockable rooms, sealed fresh linen — and every price published openly.
+            Massage for women, Moroccan hammam, facials and home spa services for ladies,
+            all in one calm, women-only space.
           </p>
           <div className="flex flex-wrap justify-center gap-3 mt-8">
             <Link href="/booking" className="btn-primary px-7 py-3">Book Your Session</Link>
@@ -60,6 +71,25 @@ export default async function HomePage() {
 
       <Promises />
 
+      <section className="mx-auto max-w-[1200px] px-4 pb-14">
+        <div className="bg-white rounded-3xl card-shadow p-8 sm:p-10 grid gap-6 md:grid-cols-[1fr_auto] items-center">
+          <div>
+            <p className="section-label">Home Services</p>
+            <h2 className="font-display text-3xl sm:text-4xl mt-2">Home spa service for ladies, at your door</h2>
+            <p className="text-muted mt-3 leading-relaxed max-w-2xl">
+              Prefer to relax at home? Haya also offers home spa services for ladies in
+              Islamabad and Rawalpindi, with a female therapist visiting you. Tell us your
+              area when you book and we will confirm home-service availability personally
+              on WhatsApp.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3">
+            <Link href="/guides/home-spa-service-for-ladies" className="btn-outline px-7 py-3 text-center">How Home Visits Work</Link>
+            <Link href="/booking" className="btn-primary px-7 py-3 text-center">Book a Home Session</Link>
+          </div>
+        </div>
+      </section>
+
       {featured.length > 0 && (
         <section className="bg-sand py-12">
           <div className="mx-auto max-w-[1200px] px-4">
@@ -68,7 +98,7 @@ export default async function HomePage() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {featured.map((svc, i) => {
                 const d = svc.durations[0];
-                const img = svc.imageUrl ? { src: svc.imageUrl, alt: svc.name } : serviceImage(svc.slug, svc.name);
+                const img = svc.imageUrl ? { src: svc.imageUrl, alt: `${svc.name} at Haya Ladies Spa, Islamabad` } : serviceImage(svc.slug, svc.name);
                 return (
                   <Reveal key={svc.id} delay={(i % 3) * 90}>
                   <div className="bg-white rounded-2xl card-shadow card-hover overflow-hidden flex flex-col h-full">
@@ -144,7 +174,7 @@ export default async function HomePage() {
             <h2 className="font-display text-3xl sm:text-4xl text-center mt-2 mb-8">Meet your therapists</h2>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {therapists.map((t, i) => {
-                const img = t.photoUrl ? { src: t.photoUrl, alt: t.name } : teamImage(i);
+                const img = t.photoUrl ? { src: t.photoUrl, alt: `${t.name}, female therapist at Haya Ladies Spa` } : teamImage(i);
                 return (
                 <Reveal key={t.id} delay={(i % 4) * 80}>
                 <div className="bg-white rounded-2xl card-shadow card-hover overflow-hidden text-center h-full pb-6">
@@ -180,20 +210,27 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {faqs.length > 0 && (
-        <section className="mx-auto max-w-[800px] px-4 py-12">
-          <p className="section-label text-center">Questions</p>
-          <h2 className="font-display text-3xl sm:text-4xl text-center mt-2 mb-8">Frequently asked</h2>
-          <div className="space-y-3">
-            {faqs.map((f) => (
-              <details key={f.id} className="bg-white rounded-2xl card-shadow card-hover p-5">
-                <summary className="cursor-pointer font-medium min-h-[44px] flex items-center">{f.question}</summary>
-                <p className="text-sm text-muted mt-2 leading-relaxed">{f.answer}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
+      {(() => {
+        const allFaqs = [
+          ...faqs.map((f) => ({ question: f.question, answer: f.answer })),
+          ...HOME_EXTRA_FAQS.filter((extra) => !faqs.some((f) => f.question === extra.question)),
+        ];
+        return (
+          <section className="mx-auto max-w-[800px] px-4 py-12">
+            <JsonLd data={faqJsonLd(allFaqs)} />
+            <p className="section-label text-center">Questions</p>
+            <h2 className="font-display text-3xl sm:text-4xl text-center mt-2 mb-8">Ladies spa questions, answered</h2>
+            <div className="space-y-3">
+              {allFaqs.map((f) => (
+                <details key={f.question} className="bg-white rounded-2xl card-shadow card-hover p-5">
+                  <summary className="cursor-pointer font-medium min-h-[44px] flex items-center">{f.question}</summary>
+                  <p className="text-sm text-muted mt-2 leading-relaxed">{f.answer}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        );
+      })()}
 
       <section className="bg-sand py-12">
         <div className="mx-auto max-w-[1200px] px-4 grid gap-8 md:grid-cols-2">
@@ -221,6 +258,17 @@ export default async function HomePage() {
 
       <section className="mx-auto max-w-[1200px] px-4 py-14 text-center">
         <h2 className="font-display text-3xl sm:text-4xl">Your hour of calm is waiting</h2>
+        <p className="text-muted mt-3 max-w-xl mx-auto">
+          New to spa visits? Read our{" "}
+          <Link href="/guides/how-to-prepare-for-your-first-spa-visit" className="text-emerald font-medium hover:underline">
+            guide for your first ladies spa visit
+          </Link>{" "}
+          or compare{" "}
+          <Link href="/guides/swedish-vs-deep-tissue-massage" className="text-emerald font-medium hover:underline">
+            Swedish vs deep tissue massage
+          </Link>
+          .
+        </p>
         <Link href="/booking" className="btn-primary px-8 py-3 mt-6">Book Now</Link>
       </section>
     </>
