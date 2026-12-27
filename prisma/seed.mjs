@@ -11,7 +11,7 @@ const prisma = new PrismaClient();
 
 const SETTINGS = {
   spa_name: "Haya Ladies Spa",
-  domain: "hayaspa.pk",
+  domain: "hayaspa.in",
   city_label: "Islamabad · Rawalpindi",
   whatsapp_number: "",
   phone_number: "",

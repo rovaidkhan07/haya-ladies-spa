@@ -6,7 +6,7 @@
 
 export const SITE = {
   name: "Haya Ladies Spa",
-  domain: "hayaspa.pk", // placeholder — unconfirmed until registrar checkout
+  domain: "hayaspa.in", // confirmed domain (purchased Dec 2026)
   cityLabel: "Islamabad · Rawalpindi",
   whatsapp: "", // PLACEHOLDER: e.g. "92300XXXXXXX" — empty hides WhatsApp buttons
   phone: "", // PLACEHOLDER

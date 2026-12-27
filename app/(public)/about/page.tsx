@@ -1,9 +1,18 @@
 import Image from "next/image";
+import Link from "next/link";
+import JsonLd from "@/components/JsonLd";
+import { breadcrumbJsonLd, pageMetadata } from "@/lib/seo";
 import { prisma } from "@/lib/db";
 import { Promises } from "@/components/SiteChrome";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Our Promise | Haya Ladies Spa" };
+export const metadata = pageMetadata({
+  title: "Our Promise | Ladies-Only Spa Islamabad — Haya",
+  description:
+    "Haya is a ladies-only spa for Islamabad & Rawalpindi: female staff only, private lockable rooms, sealed fresh linen and published prices. Our promise.",
+  path: "/about",
+  keywords: ["ladies only spa Rawalpindi", "ladies spa Islamabad", "women only spa Pakistan"],
+});
 
 export default async function AboutPage() {
   const [therapists, hygiene] = await Promise.all([
@@ -12,6 +21,7 @@ export default async function AboutPage() {
   ]);
   return (
     <div className="py-12">
+      <JsonLd data={breadcrumbJsonLd([{ name: "Home", path: "/" }, { name: "Our Promise", path: "/about" }])} />
       <div className="mx-auto max-w-[800px] px-4 text-center">
         <p className="section-label">Our Promise</p>
         <h1 className="font-display text-4xl sm:text-5xl mt-2">Built around her privacy</h1>
@@ -19,6 +29,18 @@ export default async function AboutPage() {
           Haya means modesty — and it shapes everything we do. We started Haya because the twin cities
           had salons with massage as a side menu, mixed centres, and hotel spas — but no true,
           standalone ladies-only spa. Haya is that place: women only, in every role, in every room.
+        </p>
+        <p className="text-muted mt-4 leading-relaxed">
+          Whether you visit us or choose a{" "}
+          <Link href="/guides/home-spa-service-for-ladies" className="text-emerald font-medium hover:underline">
+            home spa service for ladies
+          </Link>
+          , the promise is the same: female therapists only, complete privacy, sealed fresh
+          linen, your full booked treatment time, and{" "}
+          <Link href="/services" className="text-emerald font-medium hover:underline">
+            published prices with no surprises
+          </Link>
+          .
         </p>
       </div>
       <div className="mx-auto max-w-[1200px] px-4">
