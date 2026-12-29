@@ -90,52 +90,6 @@ const CATALOGUE = [
         [[45, 5499, null]], false],
     ],
   },
-  {
-    name: "Facials & Skin",
-    slug: "facials-skin",
-    services: [
-      ["Signature Facial", "Our complete facial for a fresh, rested glow.",
-        "A complete facial with deep cleansing, gentle exfoliation, massage and a tailored mask.",
-        ["Deep yet gentle cleansing", "Restores a rested glow", "Suited to most skin types"],
-        [[60, 5499, null]], true],
-      ["Hydrating Facial", "Moisture-rich care for dry, tired skin.",
-        "A moisture-focused facial designed to comfort dry, dehydrated skin and restore softness.",
-        ["Intensive hydration", "Comforts dry, tight skin", "Soft, supple finish"],
-        [[60, 6499, null]], false],
-      ["Brightening Facial", "For a more even, luminous complexion.",
-        "A brightening facial that gently polishes away dullness for a more even, luminous look.",
-        ["Lifts dullness", "More even-looking tone", "Event-ready glow"],
-        [[45, 4499, null]], false],
-      ["Mini Facial", "A refreshing express facial.",
-        "An express facial with cleanse, gentle exfoliation and mask — perfect in a lunch break.",
-        ["Quick refresh", "Gentle exfoliation", "Ideal first facial"],
-        [[30, 2999, null]], false],
-    ],
-  },
-  {
-    name: "Hands & Feet",
-    slug: "hands-feet",
-    services: [
-      // Durations for Hands & Feet are sensible defaults — OWNER TO CONFIRM.
-      ["Classic Manicure", "Neat, polished nails with gentle hand care.", "Nail shaping, cuticle care, a relaxing hand massage and your choice of polish.",
-        ["Tidy, healthy-looking nails", "Gentle cuticle care", "Relaxing hand massage"], [[45, 1999, null]], false],
-      ["Classic Pedicure", "Soothing soak, care and polish for feet.", "A soothing foot soak, nail and cuticle care, gentle exfoliation, massage and polish.",
-        ["Relieves tired feet", "Softens rough heels", "Neat, polished finish"], [[60, 2499, null]], false],
-      ["Spa Mani-Pedi Combo", "Complete hand and foot care in one visit.", "Our classic manicure and pedicure together in one unhurried visit, with massage and polish.",
-        ["Complete care in one visit", "Best value combination", "Unhurried, relaxing pace"], [[90, 3999, null]], false],
-    ],
-  },
-  {
-    name: "Packages",
-    slug: "packages",
-    services: [
-      // Package prices are PLACEHOLDERS — owner to confirm before launch.
-      ["Bridal Glow Package", "A complete pre-wedding pampering package.", "A full pampering package to prepare for your big day: facial, body polish, mani-pedi and a relaxing massage.",
-        ["Complete head-to-toe care", "Planned across one or two visits", "Price is a placeholder — to be confirmed"], [[180, 24999, null]], false],
-      ["Mother & Daughter Package", "A shared spa visit for two.", "A gentle shared spa experience for a mother and daughter: massage and facial treatments side by side.",
-        ["Quality time together", "Private, ladies-only setting", "Price is a placeholder — to be confirmed"], [[120, 12999, null]], false],
-    ],
-  },
 ];
 
 const PLANS = [
@@ -212,7 +166,6 @@ async function main() {
   // Generic sample therapists — OWNER MUST REPLACE with real staff before launch.
   const SAMPLE_THERAPISTS = [
     ["Sample Therapist A", "Massage Therapies", ["Swedish Massage", "Aromatherapy"]],
-    ["Sample Therapist B", "Facials & Skin", ["Signature Facial", "Hydrating Facial"]],
     ["Sample Therapist C", "Hammam & Body Rituals", ["Moroccan Hammam", "Body Scrub"]],
   ];
   for (const [name, bio, specialties] of SAMPLE_THERAPISTS) {

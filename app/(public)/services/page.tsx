@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 export const metadata = pageMetadata({
   title: "Spa Services & Prices in Islamabad | Haya",
   description:
-    "Massage for women, Moroccan hammam, facials and more at Haya ladies-only spa, Islamabad & Rawalpindi. Every price published — no hidden charges.",
+    "Massage for women, Moroccan hammam rituals and more at Haya ladies-only spa, Islamabad & Rawalpindi. Every price published — no hidden charges.",
   path: "/services",
   keywords: ["massage for women Islamabad", "ladies spa prices Islamabad", "Moroccan hammam Islamabad", "home spa service for ladies"],
 });
@@ -40,7 +40,7 @@ export default async function ServicesPage() {
       <p className="section-label text-center">Services & Prices</p>
       <h1 className="font-display text-4xl sm:text-5xl text-center mt-2">Spa services &amp; prices for women</h1>
       <p className="text-center text-muted mt-3 max-w-2xl mx-auto leading-relaxed">
-        Massage for women, Moroccan hammam rituals, facials, manicures and pedicures at Haya —
+        Massage therapies and Moroccan hammam rituals at Haya —
         a ladies-only spa in Islamabad and Rawalpindi, with home spa services for ladies too.
         All prices published. No hidden charges — ever. The price you see here is the price at the spa.
       </p>

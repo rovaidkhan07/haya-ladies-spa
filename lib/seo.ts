@@ -96,7 +96,7 @@ export function localBusinessJsonLd() {
     url: SITE_URL,
     image: `${SITE_URL}/images/og.jpg`,
     description:
-      "Ladies-only spa in Islamabad and Rawalpindi offering massage for women, Moroccan hammam, facials and home spa services for ladies — female staff only, private lockable rooms, sealed fresh linen, published prices.",
+      "Ladies-only spa in Islamabad and Rawalpindi offering massage for women, Moroccan hammam rituals and home spa services for ladies — female staff only, private lockable rooms, sealed fresh linen, published prices.",
     // Street address and telephone are intentionally omitted until confirmed.
     areaServed: [
       { "@type": "City", name: "Islamabad" },
@@ -109,7 +109,6 @@ export function localBusinessJsonLd() {
       "Ladies only spa",
       "Massage for women",
       "Moroccan hammam",
-      "Facials",
       "Home spa service for ladies",
     ],
   };

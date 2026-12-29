@@ -56,7 +56,6 @@ datasource `provider` to `"postgresql"` and set a Postgres `DATABASE_URL`
 
 Address/area, WhatsApp number, phone, map link, Facebook URL, Instagram handle
 confirmation, real opening hours (seed uses 10:00–20:00, Friday closed),
-package prices (Bridal Glow / Mother & Daughter), Hands & Feet durations,
 sample therapist profiles/photos, domain confirmation (hayaspa.pk),
 Meta Pixel / GA4 IDs. All of these live in the DB `Setting` table / admin
 Settings — never hardcoded in components. Defaults are centralised in

@@ -54,7 +54,7 @@ export default async function HomePage() {
           <p className="text-ink/80 max-w-xl mx-auto mt-5 leading-relaxed">
             Haya is a ladies-only spa in Islamabad and Rawalpindi: female therapists only,
             private lockable rooms, sealed fresh linen — and every price published openly.
-            Massage for women, Moroccan hammam, facials and home spa services for ladies,
+            Massage for women, Moroccan hammam rituals and home spa services for ladies,
             all in one calm, women-only space.
           </p>
           <div className="flex flex-wrap justify-center gap-3 mt-8">
